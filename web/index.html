@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Визначник мови тексту — Char-level CNN</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+</head>
+<body>
+    <div class="card">
+        <header class="header">
+            <h1>Визначник мови тексту</h1>
+            <p class="subtitle" id="subtitle-info">
+                Нейромережа <strong>Char-level CNN</strong> у браузері (TensorFlow.js • 26 мов)
+            </p>
+        </header>
+
+        <div id="status-banner" class="status-banner loading">
+            Завантаження нейромережі та словника символів...
+        </div>
+
+        <main>
+            <div class="input-header">
+                <label for="text-input">Введіть текст довільною мовою:</label>
+                <span id="char-counter" class="char-counter">0 / 280 симв.</span>
+            </div>
+
+            <textarea
+                id="text-input"
+                rows="5"
+                placeholder="Введіть або вставте текст будь-якою з 26 підтримуваних мов..."
+            ></textarea>
+
+            <div class="examples-row">
+                <span class="examples-label">Швидкі приклади:</span>
+                <div class="examples-buttons" id="examples-container">
+                    <button type="button" class="chip-btn" data-lang="uk">Українська</button>
+                    <button type="button" class="chip-btn" data-lang="en">English</button>
+                    <button type="button" class="chip-btn" data-lang="fr">Français</button>
+                    <button type="button" class="chip-btn" data-lang="de">Deutsch</button>
+                    <button type="button" class="chip-btn" data-lang="pl">Polski</button>
+                    <button type="button" class="chip-btn" data-lang="ar">العربية</button>
+                    <button type="button" class="chip-btn" data-lang="ja">日本語</button>
+                </div>
+            </div>
+
+            <div class="actions-row">
+                <button type="button" id="detect-btn" class="btn-primary" disabled>Визначити мову</button>
+                <label for="file-input" class="btn-secondary file-label" title="Завантажити текстовий файл (.txt)">
+                    Завантажити .txt
+                </label>
+                <input type="file" id="file-input" accept=".txt,text/plain" hidden>
+                <button type="button" id="clear-btn" class="btn-secondary">Очистити</button>
+            </div>
+
+            <div id="error-box" class="error-box" hidden></div>
+
+            <section id="result-section" class="result-section" hidden>
+                <h2>Результат розпізнавання</h2>
+
+                <div class="top-prediction-line">
+                    <span>Визначена мова:</span>
+                    <strong id="top-lang-name">—</strong>
+                    <span id="top-lang-badge" class="confidence-badge">0.00%</span>
+                </div>
+
+                <h3>Топ-3 найімовірніші мови:</h3>
+                <ul id="top3-list" class="top3-list"></ul>
+            </section>
+        </main>
+
+        <footer class="footer">
+            Архітектура: Embedding + Conv1D + GlobalMaxPooling1D + Dense (Softmax) • Test Accuracy: 97.81%
+        </footer>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
