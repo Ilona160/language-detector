@@ -11,7 +11,7 @@
     <div class="card">
         <header class="header">
             <h1>Визначник мови тексту</h1>
-            <p class="subtitle" id="subtitle-info">
+            <p class="subtitle">
                 Нейромережа <strong>Char-level CNN</strong> у браузері (TensorFlow.js • 26 мов)
             </p>
         </header>
@@ -47,7 +47,7 @@
 
             <div class="actions-row">
                 <button type="button" id="detect-btn" class="btn-primary" disabled>Визначити мову</button>
-                <label for="file-input" class="btn-secondary file-label" title="Завантажити текстовий файл (.txt)">
+                <label for="file-input" class="btn-secondary" title="Завантажити текстовий файл (.txt)">
                     Завантажити .txt
                 </label>
                 <input type="file" id="file-input" accept=".txt,text/plain" hidden>
@@ -71,7 +71,7 @@
         </main>
 
         <footer class="footer">
-            Архітектура: Embedding + Conv1D + GlobalMaxPooling1D + Dense (Softmax) • Test Accuracy: 97.81%
+            Архітектура: Embedding + Conv1D + GlobalMaxPooling1D + Dense (Softmax)<span id="footer-accuracy"></span>
         </footer>
     </div>
 
