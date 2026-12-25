@@ -1,6 +1,5 @@
 /**
  * Визначник мови тексту (Char-level CNN у браузері через TensorFlow.js)
- * Логіка попередньої обробки тексту ідентична Keras Tokenizer (char_level=True, lower=True, oov_token='<OOV>')
  */
 
 let model = null;
@@ -58,6 +57,7 @@ const resultSection = document.getElementById('result-section');
 const topLangName = document.getElementById('top-lang-name');
 const topLangBadge = document.getElementById('top-lang-badge');
 const top3List = document.getElementById('top3-list');
+const footerAccuracy = document.getElementById('footer-accuracy');
 
 async function init() {
     try {
@@ -71,15 +71,18 @@ async function init() {
         // 2. Завантажуємо сконвертовану модель TensorFlow.js (SavedModel -> GraphModel)
         model = await tf.loadGraphModel('model/model.json');
 
-        // Прогріваємо модель порожнім тензором для миттєвого першого передбачення
+        // Прогріваємо модель порожнім тензором (tf.tidy сам очистить пам'ять)
         tf.tidy(() => {
             const dummyInput = tf.zeros([1, config.max_sequence_length], 'float32');
-            const warmup = model.predict(dummyInput);
-            warmup.dispose();
+            model.predict(dummyInput);
         });
 
         const numLanguages = config.languages.length;
         const maxLen = config.max_sequence_length;
+
+        if (typeof config.test_accuracy === 'number') {
+            footerAccuracy.textContent = ` • Test Accuracy: ${(config.test_accuracy * 100).toFixed(2)}%`;
+        }
 
         statusBanner.textContent = `Модель готова до роботи (${numLanguages} мов, довжина вікна: ${maxLen} симв.)`;
         statusBanner.className = 'status-banner ready';
@@ -93,27 +96,19 @@ async function init() {
 }
 
 /**
- * Перетворює вхідний рядок у масив індексів довжиною max_sequence_length
- * з параметрами padding='post', truncating='post' та oov_token='<OOV>'
+ * Перетворює текст на індекси так само, як Keras Tokenizer під час навчання:
+ * нижній регістр, невідомі символи пропускаються, padding/truncating = 'post'
  */
 function preprocessText(rawText) {
     const maxLen = config.max_sequence_length;
-    const vocabSize = config.vocab_size;
-    const charToIdx = config.char_to_idx;
-    const oovIdx = charToIdx['<OOV>'] || 1;
+    const sequence = new Float32Array(maxLen);
+    let length = 0;
 
-    const normalized = rawText.toLowerCase();
-    const sequence = new Float32Array(maxLen); // заповнений нулями (padding='post')
-
-    const limit = Math.min(normalized.length, maxLen);
-    for (let i = 0; i < limit; i++) {
-        const ch = normalized[i];
-        let idx = charToIdx[ch];
-        // У Keras Tokenizer(num_words=vocabSize) індекси >= vocabSize замінюються на oov_token
-        if (!idx || idx >= vocabSize) {
-            idx = oovIdx;
-        }
-        sequence[i] = idx;
+    for (const ch of rawText.toLowerCase()) {
+        const idx = config.char_to_idx[ch];
+        if (idx === undefined) continue;
+        sequence[length++] = idx;
+        if (length === maxLen) break;
     }
 
     return sequence;
@@ -144,7 +139,7 @@ async function detectLanguage() {
 
     // Формуємо та сортуємо список мов за спаданням ймовірності
     const predictions = probabilities.map((prob, index) => {
-        const code = config.idx_to_lang[String(index)];
+        const code = config.languages[index];
         return {
             code,
             label: formatLanguageLabel(code),
