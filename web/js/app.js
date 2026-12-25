@@ -71,7 +71,7 @@ async function init() {
         // 2. Завантажуємо сконвертовану модель TensorFlow.js (SavedModel -> GraphModel)
         model = await tf.loadGraphModel('model/model.json');
 
-        // Прогріваємо модель порожнім тензором (tf.tidy сам очистить пам'ять)
+        // Прогріваємо модель порожнім тензором (tf.tidy сам очистить тензор)
         tf.tidy(() => {
             const dummyInput = tf.zeros([1, config.max_sequence_length], 'float32');
             model.predict(dummyInput);
